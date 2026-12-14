@@ -619,6 +619,33 @@
 
   .fase-1 .olho{display:none}
   @media(min-width:760px){.fase-1 .bloco-direita{background:rgba(255,250,241,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid rgba(164,100,40,.2);border-radius:22px;padding:22px 24px}}
+
+  /* ===== SCROLL-SCRUB v3: conforme mexe o scroll, vai animando =====
+     Progresso proporcional a rolagem (para frente e para tras), com
+     lerp no JS. So entra com JS e sem movimento reduzido; sem JS o
+     conteudo fica inteiro e visivel, e a capa/video nao sao tocados. */
+  html.scrub-on .rv,
+  html.scrub-on .cabeca h2 .palavra,
+  html.scrub-on .frase,
+  html.scrub-on .numeros .num{transition:none !important;transition-delay:0s !important}
+  html.scrub-on .card,
+  html.scrub-on .painel,
+  html.scrub-on .galeria figure{transition:box-shadow .6s ease !important}
+  html.scrub-on .galeria figcaption,
+  html.scrub-on .horarios li,
+  html.scrub-on footer nav a{transition:background .3s ease,color .3s ease !important}
+  html.scrub-on .cabeca h2 em::after{transform:scaleX(var(--scrub-linha,0));transition:none !important}
+  html.scrub-on .cabeca .rotulo::after{transform:scaleX(var(--scrub-linha,0));transition:none !important}
+  html.scrub-on .sobre-foto img,
+  html.scrub-on .nota-exemplo,
+  html.scrub-on .trocar,
+  html.scrub-on .chamada .btn{animation:none !important}
+  .scrub-alvo{will-change:transform,opacity}
+  @media (prefers-reduced-motion: reduce){
+    html.scrub-on .cabeca h2 em::after,
+    html.scrub-on .cabeca .rotulo::after{transform:scaleX(1)}
+  }
+
   /* ---------- Movimento reduzido: so acalma decoracao, capa e video sempre vivos ---------- */
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -1263,84 +1290,7 @@
     });
   }
 
-  /* numeros da secao Sobre: contagem bem visivel ao entrar na tela,
-     do zero ate o valor exato (100% / 12 / +40 mil), em cascata. */
-  var caixaNumeros = document.querySelector(".numeros");
-  var numeros = document.querySelectorAll(".numeros .num strong");
-  function animaNumero(el, atraso){
-    var texto = el.textContent.trim();
-    var m = texto.match(/^(\+?)(\d+)(.*)$/);
-    if (!m || reduzido) return;
-    var alvo = parseInt(m[2],10), prefixo = m[1], sufixo = m[3];
-    var caixa = el.closest(".num");
-    setTimeout(function(){
-      if (caixa) caixa.classList.add("contando");
-      var inicio = null, duracao = 2100;
-      function passo(t){
-        if (!inicio) inicio = t;
-        var p = Math.min((t-inicio)/duracao, 1);
-        var e = 1 - Math.pow(1-p, 4); /* desacelera macio no fim */
-        el.textContent = prefixo + Math.round(alvo*e) + sufixo;
-        if (p < 1) requestAnimationFrame(passo);
-        else {
-          el.textContent = texto;
-          if (caixa) { caixa.classList.remove("contando"); caixa.classList.add("terminou"); }
-        }
-      }
-      el.textContent = prefixo + "0" + sufixo;
-      requestAnimationFrame(passo);
-    }, atraso);
-  }
-  if ("IntersectionObserver" in window && caixaNumeros && numeros.length && !reduzido) {
-    var obsNum = new IntersectionObserver(function(entradas){
-      entradas.forEach(function(en){
-        if (en.isIntersecting) {
-          numeros.forEach(function(el,i){ animaNumero(el, i*220); });
-          obsNum.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.35, rootMargin: "0px 0px -8% 0px" });
-    obsNum.observe(caixaNumeros);
-  }
-  if ("IntersectionObserver" in window && numeros.length) {
-    var obsNum = new IntersectionObserver(function(entradas){
-      entradas.forEach(function(en){
-        if (en.isIntersecting) { animaNumero(en.target); obsNum.unobserve(en.target); }
-      });
-    }, { threshold: 0.4 });
-    numeros.forEach(function(el){ obsNum.observe(el); });
-  }
-
-  /* parallax das fotos da galeria: amplitude menor e perseguicao suave
-     (lerp a cada quadro), sem tranco ao rolar */
-  var fotos = document.querySelectorAll(".galeria figure img");
-  if (!reduzido && fotos.length) {
-    var estados = Array.prototype.map.call(fotos, function(img){
-      return { img: img, atual: 0, alvo: 0 };
-    });
-    var rodando = false;
-    function quadroParallax(){
-      var mexendo = false;
-      estados.forEach(function(st){
-        var r = st.img.parentElement.getBoundingClientRect();
-        if (r.bottom >= -80 && r.top <= window.innerHeight + 80) {
-          var p = (r.top + r.height/2 - window.innerHeight/2) / window.innerHeight;
-          st.alvo = Math.max(-1, Math.min(1, p)) * -13;
-        }
-        st.atual += (st.alvo - st.atual) * 0.055;
-        if (Math.abs(st.alvo - st.atual) > 0.05) mexendo = true;
-        st.img.style.transform = "translate3d(0," + st.atual.toFixed(2) + "px,0) scale(1.09)";
-      });
-      if (mexendo) requestAnimationFrame(quadroParallax);
-      else rodando = false;
-    }
-    function agendaParallax(){
-      if (!rodando) { rodando = true; requestAnimationFrame(quadroParallax); }
-    }
-    window.addEventListener("scroll", agendaParallax, { passive:true });
-    window.addEventListener("resize", agendaParallax);
-    agendaParallax();
-  }
+  /* numeros e parallax: agora amarrados ao scroll (SCROLL-SCRUB v3) */
 
   /* inclinacao suave dos cards do cardapio seguindo o mouse (desktop) */
   if (!reduzido && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
@@ -1349,11 +1299,258 @@
         var r = card.getBoundingClientRect();
         var x = (e.clientX - r.left) / r.width - .5;
         var y = (e.clientY - r.top) / r.height - .5;
+        card.dataset.baseTransform = card.style.transform;
         card.style.transform = "perspective(900px) translateY(-10px) rotateX(" + (-y*5).toFixed(2) + "deg) rotateY(" + (x*6).toFixed(2) + "deg)";
       });
-      card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+      card.addEventListener("pointerleave", function(){ card.style.transform = card.dataset.baseTransform || ""; window.dispatchEvent(new Event("scroll")); });
     });
   }
+})();
+</script>
+
+<script>
+/* SCROLL-SCRUB v3 — "conforme vai mexendo o scroll tem que ir animando".
+   Animacao continua amarrada a posicao da rolagem, reversivel:
+   rolar para baixo anima, rolar para cima desfaz proporcionalmente.
+   Um unico loop requestAnimationFrame com lerp no scroll suavizado
+   (sem tranco), so transform/opacity. Capa e video intocados.
+   Sem JS ou com movimento reduzido: nada e escondido. */
+(function(){
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("scrub-on");
+
+  function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+  function suave(t){ t = clamp(t,0,1); return t*t*(3-2*t); }
+  function $(s,ctx){ return Array.prototype.slice.call((ctx||document).querySelectorAll(s)); }
+
+  /* posicao no documento sem sofrer com o proprio transform */
+  function topoDoc(el){
+    var y = 0, n = el;
+    while (n) { y += n.offsetTop || 0; n = n.offsetParent; }
+    return y;
+  }
+
+  var alvos = [];
+  function add(el, o){
+    if (!el) return;
+    o = o || {};
+    el.classList.add("scrub-alvo");
+    alvos.push({
+      el: el, topo: 0, altura: 1,
+      x: o.x||0, y: (o.y==null?56:o.y), rot: o.rot||0,
+      escala: (o.escala==null?1:o.escala),
+      op: (o.op==null?0.12:o.op),
+      derivaY: o.derivaY||0, derivaX: o.derivaX||0, derivaRot: o.derivaRot||0,
+      atraso: o.atraso||0, baseEscala: o.baseEscala||1,
+      semOpacidade: !!o.semOpacidade
+    });
+  }
+  function addTodos(sel, fn){ $(sel).forEach(function(el,i){ add(el, fn ? fn(el,i) : {}); }); }
+
+  /* cabecas: titulo desliza, palavras sobem, sublinhado desenha com o scroll */
+  $(".cabeca").forEach(function(cab, ci){
+    add(cab, { x: ci%2 ? 34 : -46, y: 38, op: 0.35, derivaY: -20 });
+    add(cab.querySelector(".rotulo"), { x: -26, y: 14, op: 0.2 });
+    $("h2 .palavra", cab).forEach(function(p,i){
+      add(p, { y: 42, rot: 1.4, op: 0, atraso: i*0.09, derivaY: -10 });
+    });
+    $(":scope > p .frase", cab).forEach(function(f,i){
+      add(f, { y: 26, op: 0, atraso: 0.18 + i*0.14 });
+    });
+  });
+  add(document.querySelector(".nota-exemplo"), { y: 22, x: -18, op: 0, atraso: 0.3, derivaY: -8 });
+
+  /* cardapio: cards sobem com giro/escala em ritmos diferentes */
+  addTodos(".card", function(el,i){
+    return { y: 96 + i*34, rot: [-2.2, 1.6, -1.2][i%3], escala: 0.94,
+             op: 0.1, atraso: i*0.13, derivaY: [-42,-20,-62][i%3] };
+  });
+
+  /* sobre: foto com parallax/zoom scrubado, frases acendendo */
+  add(document.querySelector(".sobre-foto"), { y: 76, rot: -1.1, escala: 0.97, op: 0.15, derivaY: -26 });
+  add(document.querySelector(".sobre-foto img"),
+      { y: 0, op: 1, semOpacidade: true, escala: 1.14, baseEscala: 1.03, derivaY: -38 });
+  addTodos(".sobre-texto > p", function(el,i){ return { y: 30, op: 0.45, atraso: i*0.08, derivaY: -12 }; });
+  addTodos(".sobre-texto .frase", function(el,i){ return { y: 28, op: 0, atraso: 0.12 + (i%3)*0.16 }; });
+  add(document.querySelector(".numeros"), { y: 26, op: 0.55, derivaY: -10 });
+  addTodos(".numeros .num", function(el,i){
+    return { y: 44, escala: 0.94, op: 0, atraso: i*0.14, derivaY: -14 };
+  });
+
+  /* galeria: figuras e fotos em velocidades diferentes, legenda subindo */
+  addTodos(".galeria figure", function(el,i){
+    return { y: 84, escala: 0.96, op: 0.12, atraso: i*0.1, derivaY: [-30,-16,-44][i%3] };
+  });
+  addTodos(".galeria figure img", function(el,i){
+    return { y: 0, op: 1, semOpacidade: true, escala: 1.16, baseEscala: 1.08,
+             derivaY: [-44,-28,-58][i%3] };
+  });
+  addTodos(".galeria figcaption", function(el,i){
+    return { y: 34, op: 0.25, atraso: 0.16 + i*0.08, derivaY: -8 };
+  });
+
+  /* horarios/endereco: paineis deslizando de lados opostos, linhas em cascata */
+  addTodos(".painel", function(el,i){
+    return { x: i%2 ? 44 : -44, y: 64, rot: i%2 ? 0.8 : -0.8, op: 0.12,
+             atraso: i*0.12, derivaY: -20 };
+  });
+  addTodos(".horarios li", function(el,i){
+    return { x: -34, y: 18, op: 0, atraso: 0.2 + i*0.14 };
+  });
+
+  /* faq: perguntas deslizando conforme rola */
+  addTodos(".perguntas details", function(el,i){
+    return { x: -48, y: 36, op: 0.08, atraso: i*0.1, derivaY: -14 };
+  });
+
+  /* chamada final e rodape */
+  add(document.querySelector(".chamada h2"), { y: 78, escala: 0.93, op: 0.1, derivaY: -24 });
+  add(document.querySelector(".chamada p"),  { y: 52, op: 0, atraso: 0.14, derivaY: -14 });
+  add(document.querySelector(".chamada .btn"), { y: 44, escala: 0.95, op: 0, atraso: 0.26, derivaY: -10 });
+  addTodos("footer .grade > *", function(el,i){
+    return { y: 52, op: 0.1, atraso: i*0.12, derivaY: -12 };
+  });
+  addTodos("footer nav a", function(el,i){
+    return { x: -24, y: 10, op: 0.2, atraso: 0.15 + i*0.09 };
+  });
+
+  /* graos decorativos girando/deslocando com o scroll (container) */
+  addTodos(".graos-flutuantes", function(el,i){
+    return { y: 0, op: 1, semOpacidade: true, derivaY: -84, derivaRot: 10 };
+  });
+
+  /* sublinhados desenhando proporcional ao scroll */
+  var linhas = $(".cabeca").map(function(cab){
+    return { cab: cab, em: cab.querySelector("h2 em"), rotulo: cab.querySelector(".rotulo"),
+             topo: 0, altura: 1 };
+  });
+
+  /* numeros acompanhando o progresso do scroll (reversivel) */
+  var caixaNum = document.querySelector(".numeros");
+  var numeros = $(".numeros .num strong").map(function(el){
+    var texto = el.textContent.trim();
+    var m = texto.match(/^(\+?)(\d+)(.*)$/);
+    return m ? { el: el, texto: texto, prefixo: m[1], alvo: parseInt(m[2],10), sufixo: m[3] } : null;
+  }).filter(Boolean);
+  var topoNum = 0;
+
+  /* faixas: letreiro continuo + aceleracao conforme a velocidade do scroll */
+  var trilhos = $(".faixa .trilho").map(function(t){
+    return { el: t, anim: null, taxa: 1 };
+  });
+
+  function mede(){
+    alvos.forEach(function(a){ a.topo = topoDoc(a.el); a.altura = a.el.offsetHeight || 1; });
+    linhas.forEach(function(l){ l.topo = topoDoc(l.cab); l.altura = l.cab.offsetHeight || 1; });
+    if (caixaNum) topoNum = topoDoc(caixaNum);
+  }
+
+  var rolagemSuave = window.scrollY || 0;
+  var rodando = false;
+
+  function progresso(topo, altura, vh, atraso){
+    var inicio = vh * 0.98, fim = vh * 0.36;
+    var p = (inicio - (topo - rolagemSuave)) / (inicio - fim);
+    return suave(clamp(p * 1.18 - (atraso || 0), 0, 1));
+  }
+  function travessia(topo, altura, vh){
+    return clamp((vh - (topo - rolagemSuave)) / (vh + altura), 0, 1);
+  }
+
+  function quadro(){
+    var vh = window.innerHeight || 1;
+    var alvoScroll = window.scrollY || 0;
+    var delta = alvoScroll - rolagemSuave;
+    rolagemSuave += delta * (0.09 + Math.min(0.16, Math.abs(delta) / 4000)); /* lerp adaptativo: sem tranco */
+    if (Math.abs(delta) < 0.05) rolagemSuave = alvoScroll;
+
+    alvos.forEach(function(a){
+      var p = progresso(a.topo, a.altura, vh, a.atraso);
+      var q = travessia(a.topo, a.altura, vh);
+      var tx = a.x * (1-p) + a.derivaX * (q - 0.5) * p;
+      var ty = a.y * (1-p) + a.derivaY * (q - 0.5) * p;
+      var rot = a.rot * (1-p) + a.derivaRot * (q - 0.5) * p;
+      /* escala: de a.escala (antes) ate a.baseEscala (depois) */
+      var esc = a.escala + (a.baseEscala - a.escala) * p;
+      a.el.style.transform =
+        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0)" +
+        " rotate(" + rot.toFixed(3) + "deg) scale(" + esc.toFixed(4) + ")";
+      if (!a.semOpacidade) a.el.style.opacity = (a.op + (1 - a.op) * p).toFixed(3);
+      a.el.dataset.scrubP = p.toFixed(3);
+    });
+
+    linhas.forEach(function(l){
+      var p = progresso(l.topo, l.altura, vh, 0.22);
+      if (l.em) l.em.style.setProperty("--scrub-linha", p.toFixed(3));
+      if (l.rotulo) l.rotulo.style.setProperty("--scrub-linha",
+        progresso(l.topo, l.altura, vh, 0.05).toFixed(3));
+    });
+
+    if (caixaNum && numeros.length) {
+      var pNum = progresso(topoNum, caixaNum.offsetHeight || 1, vh, 0);
+      numeros.forEach(function(n, i){
+        var p = suave(clamp(pNum * 1.3 - i * 0.14, 0, 1));
+        n.el.textContent = p >= 1 ? n.texto
+          : n.prefixo + Math.round(n.alvo * p) + n.sufixo;
+      });
+    }
+
+    /* faixas aceleram (e revertem de leve) com a velocidade da rolagem */
+    var taxaAlvo = clamp(1 + delta * 0.035, -1.2, 3.4);
+    var taxaMexendo = false;
+    trilhos.forEach(function(t){
+      if (!t.anim && t.el.getAnimations) {
+        var anims = t.el.getAnimations();
+        if (anims.length) t.anim = anims[0];
+      }
+      t.taxa += (taxaAlvo - t.taxa) * 0.12;
+      if (Math.abs(taxaAlvo - t.taxa) > 0.01) taxaMexendo = true;
+      if (t.anim) { try { t.anim.playbackRate = t.taxa; } catch(e) {} }
+    });
+
+    if (Math.abs(alvoScroll - rolagemSuave) > 0.05 || taxaMexendo) {
+      requestAnimationFrame(quadro);
+    } else {
+      rodando = false;
+    }
+  }
+  function agenda(){
+    if (!rodando) { rodando = true; requestAnimationFrame(quadro); }
+  }
+
+  mede();
+  agenda();
+  window.addEventListener("scroll", agenda, { passive: true });
+  window.addEventListener("resize", function(){ mede(); agenda(); });
+  window.addEventListener("load", function(){ mede(); agenda(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ mede(); agenda(); });
+  setTimeout(function(){ mede(); agenda(); }, 600);
+  setTimeout(function(){ mede(); agenda(); }, 1800);
+
+  /* medicao para conferencia: valores mudando com a posicao do scroll */
+  window.__casaTorraScrub = {
+    versao: "scroll-scrub-v3",
+    alvos: alvos.length,
+    mede: function(){
+      function info(sel){
+        var el = document.querySelector(sel);
+        if (!el) return null;
+        var cs = getComputedStyle(el);
+        return { transform: cs.transform, opacity: cs.opacity,
+                 scrubP: el.dataset.scrubP || null };
+      }
+      return {
+        scrollY: window.scrollY, rolagemSuave: Math.round(rolagemSuave),
+        tituloCardapio: info(".cardapio .cabeca"),
+        palavraDaCasa: info(".cardapio .cabeca h2 em"),
+        card1: info(".card"), card3: info(".card:nth-child(3)"),
+        fotoSobre: info(".sobre-foto img"),
+        numeros: $(".numeros .num strong").map(function(el){ return el.textContent.trim(); }),
+        faixasTaxa: trilhos.map(function(t){ return +t.taxa.toFixed(3); })
+      };
+    }
+  };
 })();
 </script>
 </body>
