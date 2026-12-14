@@ -511,6 +511,47 @@
     .graos-flutuantes i:nth-child(n+4){display:none}
   }
 
+
+  /* ===== SUAVIDADE v2: faixas correndo, imagens macias, frases e numeros vivos ===== */
+  /* faixas: correndo sempre, loop perfeito sem salto, sem pausa no hover */
+  .faixa .trilho{animation:rola-suave 32s linear infinite;will-change:transform;backface-visibility:hidden}
+  .faixa-2 .trilho{animation-direction:reverse;animation-duration:36s}
+  .faixa:hover .trilho{animation-play-state:running}
+  @keyframes rola-suave{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  .faixa .ponto{animation-duration:4s}
+  /* imagens: movimento bem mais suave e leve */
+  .sobre-foto img{animation:zoom-lento 26s cubic-bezier(.45,0,.25,1) infinite alternate;will-change:transform}
+  @keyframes zoom-lento{from{transform:scale(1.005)}to{transform:scale(1.04)}}
+  .sobre-foto .cartao-flutuante{animation-duration:7s}
+  @keyframes flutua-cartao{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-6px) rotate(.6deg)}}
+  .galeria figure{transition:transform .8s cubic-bezier(.22,1,.36,1),box-shadow .8s ease,opacity 1s ease}
+  .galeria figure:hover{transform:translateY(-5px)}
+  .galeria figure img{transform:scale(1.09);transition:none;will-change:transform}
+  .galeria figcaption{transition:transform .8s cubic-bezier(.22,1,.36,1)}
+  /* entrada geral mais perceptivel e macia */
+  .js .rv{transition:opacity 1s ease,transform 1.05s cubic-bezier(.22,1,.36,1)}
+  .rv.d1{transition-delay:.18s}.rv.d2{transition-delay:.36s}.rv.d3{transition-delay:.54s}
+  .rv.d4{transition-delay:.72s}.rv.d5{transition-delay:.9s}
+  /* titulos revelando palavra por palavra */
+  .cabeca h2 .palavra{display:inline-block;will-change:transform,opacity}
+  .js .cabeca:not(.in) h2 .palavra{opacity:0;transform:translateY(.55em) rotate(1.2deg)}
+  .js .cabeca h2 .palavra{transition:opacity .9s ease,transform .95s cubic-bezier(.22,1,.36,1);transition-delay:var(--atraso,0s)}
+  .cabeca h2 em::after{transition:transform 1.15s cubic-bezier(.22,1,.36,1) .75s}
+  /* paragrafos entrando frase a frase */
+  .frase{position:relative}
+  .js .frase{opacity:0;top:16px;transition:opacity .85s ease,top .9s cubic-bezier(.22,1,.36,1);transition-delay:var(--atraso,0s)}
+  .js .rv.in .frase{opacity:1;top:0}
+  /* numeros: cascata + contagem bem visivel */
+  .numeros .num strong{font-variant-numeric:tabular-nums}
+  .js .numeros .num{opacity:0;transform:translateY(28px) scale(.96);transition:opacity .9s ease,transform .95s cubic-bezier(.22,1,.36,1)}
+  .js .numeros .num:nth-child(2){transition-delay:.18s}
+  .js .numeros .num:nth-child(3){transition-delay:.36s}
+  .js .numeros.in .num{opacity:1;transform:none}
+  .numeros .num.contando strong{transform:scale(1.06)}
+  .numeros .num strong{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  .numeros .num.terminou strong{animation:numero-chegou .7s cubic-bezier(.22,1,.36,1)}
+  @keyframes numero-chegou{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+
   /* ---------- Movimento reduzido: so acalma decoracao, capa e video sempre vivos ---------- */
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -521,6 +562,7 @@
     .galeria figure img{transition:none}
     .nota-exemplo,.trocar,.card .selo,.sobre-foto img,.sobre-foto .cartao-flutuante,.chamada .btn,.chamada h2 em,.faixa .ponto,footer .logo .grao{animation:none}
     .cabeca h2 em::after{transform:scaleX(1);transition:none}
+    .js .frase,.js .cabeca h2 .palavra,.js .numeros .num{opacity:1;top:0;transform:none;transition:none}
     .js .cabeca:not(.in) .rotulo::after{transform:none}
   }
   /* A animacao por rolagem e o coracao do site e e controlada pelo
@@ -1046,12 +1088,12 @@
           observador.unobserve(entrada.target);
         }
       });
-    }, { threshold: 0.05, rootMargin: "0px 0px 45% 0px" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
     revelaveis.forEach(function(el){ observador.observe(el); });
     /* Rede de segurança: nada fica escondido se o observador falhar. */
     function revelaVisiveis(){
       revelaveis.forEach(function(el){
-        if (!el.classList.contains("in") && el.getBoundingClientRect().top < window.innerHeight * 1.2) {
+        if (!el.classList.contains("in") && el.getBoundingClientRect().top < window.innerHeight * 0.92) {
           el.classList.add("in");
         }
       });
@@ -1086,6 +1128,52 @@
   "use strict";
   var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* frases e titulos: quebra em palavras/frases para revelar em cascata.
+     Sem JS (ou com movimento reduzido) o texto fica inteiro e visivel. */
+  if (!reduzido) {
+    document.querySelectorAll(".cabeca h2").forEach(function(h2){
+      var indice = 0;
+      Array.prototype.slice.call(h2.childNodes).forEach(function(no){
+        if (no.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          no.textContent.split(/(\s+)/).forEach(function(parte){
+            if (!parte) return;
+            if (/^\s+$/.test(parte)) { frag.appendChild(document.createTextNode(" ")); return; }
+            var s = document.createElement("span");
+            s.className = "palavra"; s.textContent = parte;
+            s.style.setProperty("--atraso", (indice++ * 0.13) + "s");
+            frag.appendChild(s);
+          });
+          h2.replaceChild(frag, no);
+        } else if (no.nodeType === 1) {
+          no.classList.add("palavra");
+          no.style.setProperty("--atraso", (indice++ * 0.13) + "s");
+        }
+      });
+    });
+    document.querySelectorAll(".sobre-texto > p, .cabeca > p").forEach(function(p){
+      var indice = 0;
+      Array.prototype.slice.call(p.childNodes).forEach(function(no){
+        if (no.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          var frases = no.textContent.match(/[^.!?]+[.!?]*\s*/g) || [no.textContent];
+          frases.forEach(function(texto){
+            if (!texto.trim()) { frag.appendChild(document.createTextNode(texto)); return; }
+            var s = document.createElement("span");
+            s.className = "frase"; s.textContent = texto;
+            s.style.setProperty("--atraso", (0.15 + indice++ * 0.28) + "s");
+            frag.appendChild(s);
+          });
+          p.replaceChild(frag, no);
+        } else if (no.nodeType === 1) {
+          no.classList.add("frase");
+          no.style.setProperty("--atraso", (0.15 + indice++ * 0.28) + "s");
+        }
+      });
+    });
+  }
+
+
   /* graos flutuando discretos nas secoes abaixo da capa */
   if (!reduzido) {
     var alvos = document.querySelectorAll(".cardapio,#sobre,.galeria,#visite,.faq,.chamada");
@@ -1104,22 +1192,44 @@
     });
   }
 
-  /* contadores da secao Sobre: 100% / 12 / +40 mil */
+  /* numeros da secao Sobre: contagem bem visivel ao entrar na tela,
+     do zero ate o valor exato (100% / 12 / +40 mil), em cascata. */
+  var caixaNumeros = document.querySelector(".numeros");
   var numeros = document.querySelectorAll(".numeros .num strong");
-  function animaNumero(el){
+  function animaNumero(el, atraso){
     var texto = el.textContent.trim();
     var m = texto.match(/^(\+?)(\d+)(.*)$/);
     if (!m || reduzido) return;
-    var alvo = parseInt(m[2],10), prefixo = m[1], sufixo = m[3], inicio = null;
-    function passo(t){
-      if (!inicio) inicio = t;
-      var p = Math.min((t-inicio)/1600, 1);
-      var e = 1 - Math.pow(1-p, 3);
-      el.textContent = prefixo + Math.round(alvo*e) + sufixo;
-      if (p < 1) requestAnimationFrame(passo);
-      else el.textContent = texto;
-    }
-    requestAnimationFrame(passo);
+    var alvo = parseInt(m[2],10), prefixo = m[1], sufixo = m[3];
+    var caixa = el.closest(".num");
+    setTimeout(function(){
+      if (caixa) caixa.classList.add("contando");
+      var inicio = null, duracao = 2100;
+      function passo(t){
+        if (!inicio) inicio = t;
+        var p = Math.min((t-inicio)/duracao, 1);
+        var e = 1 - Math.pow(1-p, 4); /* desacelera macio no fim */
+        el.textContent = prefixo + Math.round(alvo*e) + sufixo;
+        if (p < 1) requestAnimationFrame(passo);
+        else {
+          el.textContent = texto;
+          if (caixa) { caixa.classList.remove("contando"); caixa.classList.add("terminou"); }
+        }
+      }
+      el.textContent = prefixo + "0" + sufixo;
+      requestAnimationFrame(passo);
+    }, atraso);
+  }
+  if ("IntersectionObserver" in window && caixaNumeros && numeros.length && !reduzido) {
+    var obsNum = new IntersectionObserver(function(entradas){
+      entradas.forEach(function(en){
+        if (en.isIntersecting) {
+          numeros.forEach(function(el,i){ animaNumero(el, i*220); });
+          obsNum.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.35, rootMargin: "0px 0px -8% 0px" });
+    obsNum.observe(caixaNumeros);
   }
   if ("IntersectionObserver" in window && numeros.length) {
     var obsNum = new IntersectionObserver(function(entradas){
@@ -1130,23 +1240,35 @@
     numeros.forEach(function(el){ obsNum.observe(el); });
   }
 
-  /* parallax leve nas fotos da galeria */
+  /* parallax das fotos da galeria: amplitude menor e perseguicao suave
+     (lerp a cada quadro), sem tranco ao rolar */
   var fotos = document.querySelectorAll(".galeria figure img");
   if (!reduzido && fotos.length) {
-    var ticking = false;
-    function parallax(){
-      ticking = false;
-      fotos.forEach(function(img){
-        var r = img.parentElement.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-        var p = (r.top + r.height/2 - window.innerHeight/2) / window.innerHeight;
-        img.style.transform = "translateY(" + (-p*26).toFixed(1) + "px) scale(1.14)";
+    var estados = Array.prototype.map.call(fotos, function(img){
+      return { img: img, atual: 0, alvo: 0 };
+    });
+    var rodando = false;
+    function quadroParallax(){
+      var mexendo = false;
+      estados.forEach(function(st){
+        var r = st.img.parentElement.getBoundingClientRect();
+        if (r.bottom >= -80 && r.top <= window.innerHeight + 80) {
+          var p = (r.top + r.height/2 - window.innerHeight/2) / window.innerHeight;
+          st.alvo = Math.max(-1, Math.min(1, p)) * -13;
+        }
+        st.atual += (st.alvo - st.atual) * 0.055;
+        if (Math.abs(st.alvo - st.atual) > 0.05) mexendo = true;
+        st.img.style.transform = "translate3d(0," + st.atual.toFixed(2) + "px,0) scale(1.09)";
       });
+      if (mexendo) requestAnimationFrame(quadroParallax);
+      else rodando = false;
     }
-    window.addEventListener("scroll", function(){
-      if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
-    }, { passive:true });
-    parallax();
+    function agendaParallax(){
+      if (!rodando) { rodando = true; requestAnimationFrame(quadroParallax); }
+    }
+    window.addEventListener("scroll", agendaParallax, { passive:true });
+    window.addEventListener("resize", agendaParallax);
+    agendaParallax();
   }
 
   /* inclinacao suave dos cards do cardapio seguindo o mouse (desktop) */
