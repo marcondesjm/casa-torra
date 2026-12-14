@@ -552,6 +552,73 @@
   .numeros .num.terminou strong{animation:numero-chegou .7s cubic-bezier(.22,1,.36,1)}
   @keyframes numero-chegou{0%{transform:scale(1.14)}100%{transform:scale(1)}}
 
+
+  /* ===== CAPA v3: frase elegante, sem corte, responsivo auditado ===== */
+  .fase-1 .frase-capa{position:absolute;left:max(24px,4vw);top:13vh;max-width:min(520px,44vw);
+    background:rgba(255,250,241,.58);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+    border:1px solid rgba(164,100,40,.22);border-radius:26px;padding:26px 32px 30px;
+    box-shadow:0 24px 54px rgba(74,44,23,.14)}
+  .selo-capa{display:inline-flex;align-items:center;gap:9px;font-size:.68rem;font-weight:800;
+    letter-spacing:.26em;text-transform:uppercase;color:var(--caramelo-2);margin-bottom:14px;
+    animation:entra-capa .9s cubic-bezier(.22,1,.36,1) both}
+  .selo-capa::before{content:"";width:26px;height:1.5px;background:var(--caramelo)}
+  .fase-1 .titulo-gigante{position:static;text-transform:none;letter-spacing:-.01em;line-height:1.02;
+    font-size:clamp(2.7rem,5.4vw,5.1rem);text-wrap:balance}
+  .fase-1 .titulo-gigante em{font-style:italic;color:var(--caramelo-2)}
+  .palavra-capa{display:inline-block;animation:entra-capa 1s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--atraso,0s)}
+  @keyframes entra-capa{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  /* demais fases: titulo equilibrado, nunca encostando na borda */
+  .fase-2 .titulo-gigante{font-size:clamp(2.5rem,4.9vw,4.7rem);max-width:52vw}
+  .fase-3 .titulo-gigante,.fase-4 .titulo-gigante{font-size:clamp(2.3rem,4.3vw,4.3rem);text-wrap:balance}
+  .bloco-direita{width:min(330px,29vw)}
+  .fase-3 .bloco-direita,.fase-4 .bloco-direita{width:min(370px,31vw)}
+  /* telas medias: bloco da direita nao briga com o titulo */
+  @media(max-width:1100px){
+    .fase-1 .frase-capa{max-width:min(460px,52vw)}
+    .bloco-direita{width:min(300px,34vw)}
+    .fase-3 .bloco-direita,.fase-4 .bloco-direita{width:min(340px,36vw)}
+  }
+  /* celular e telas estreitas */
+  @media(max-width:759px){
+    .fase-1 .frase-capa{left:5vw;right:5vw;top:10.5vh;max-width:none;padding:20px 22px 24px;border-radius:22px}
+    .fase-1 .titulo-gigante{font-size:clamp(2.35rem,11.5vw,3.4rem)}
+    .selo-capa{letter-spacing:.2em;margin-bottom:10px}
+    .bloco-direita,.fase-3 .bloco-direita,.fase-4 .bloco-direita{width:auto}
+    .fase-2 .titulo-gigante{font-size:clamp(2.2rem,10.5vw,3.2rem);max-width:88vw;bottom:17vh}
+    .fase-3 .titulo-gigante,.fase-4 .titulo-gigante{font-size:clamp(2rem,9.8vw,3rem)}
+    .role-para-ver{font-size:.66rem;padding:8px 13px;bottom:14px}
+    .etiquetas span:nth-child(2){left:auto;right:4vw}
+  }
+  @media(max-width:380px){
+    .fase-1 .titulo-gigante{font-size:clamp(2.05rem,11vw,2.6rem)}
+    .bloco-direita{padding:16px 18px;bottom:10vh}
+    .bloco-direita h2{font-size:1.35rem}
+    .bloco-direita p{font-size:.88rem}
+    .cabeca h2{font-size:clamp(1.9rem,9.5vw,2.4rem)}
+    .numeros{gap:14px}
+    .numeros .num strong{font-size:1.7rem}
+  }
+  /* ultrawide: conteudo nao estica alem do confortavel */
+  @media(min-width:2000px){
+    .fase-1 .frase-capa{left:7vw}
+    .bloco-direita{right:7vw}
+    .fase-2 .titulo-gigante,.fase-2 .numero-grande,.link-capa{left:7vw}
+  }
+  img,video{max-width:100%}
+  .cabeca h2,.card h3,.painel h3{overflow-wrap:break-word}
+
+
+  /* grades nunca estouram em tela estreita */
+  .galeria-grade,.cards,.sobre-grade,.visite-grade,footer .grade{grid-template-columns:minmax(0,1fr)}
+  .numeros{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.galeria-grade{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.visite-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  @media(min-width:960px){.sobre-grade{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+  @media(min-width:820px){footer .grade{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}}
+  .galeria figure,.card,.painel,.sobre-foto,.sobre-texto{min-width:0;max-width:100%}
+  @media(max-width:759px){.bloco-direita{max-width:none}}
+
+  .fase-1 .olho{display:none}
+  @media(min-width:760px){.fase-1 .bloco-direita{background:rgba(255,250,241,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid rgba(164,100,40,.2);border-radius:22px;padding:22px 24px}}
   /* ---------- Movimento reduzido: so acalma decoracao, capa e video sempre vivos ---------- */
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -563,6 +630,7 @@
     .nota-exemplo,.trocar,.card .selo,.sobre-foto img,.sobre-foto .cartao-flutuante,.chamada .btn,.chamada h2 em,.faixa .ponto,footer .logo .grao{animation:none}
     .cabeca h2 em::after{transform:scaleX(1);transition:none}
     .js .frase,.js .cabeca h2 .palavra,.js .numeros .num{opacity:1;top:0;transform:none;transition:none}
+    .palavra-capa,.selo-capa{animation:none}
     .js .cabeca:not(.in) .rotulo::after{transform:none}
   }
   /* A animacao por rolagem e o coracao do site e e controlada pelo
@@ -622,7 +690,10 @@
       <div class="fases">
         <!-- Secao 1: o grao gigante se abre e derrama -->
         <div class="fase fase-1" data-fase="1">
-          <h1 class="titulo-gigante">Desperta<br />o<br />grão</h1>
+          <div class="frase-capa">
+            <p class="selo-capa">Casa Torra · Café especial</p>
+            <h1 class="titulo-gigante"><span class="palavra-capa" style="--atraso:.15s">Desperta</span><br /><em class="palavra-capa" style="--atraso:.38s">o grão</em></h1>
+          </div>
           <div class="bloco-direita">
             <p class="numero">1</p>
             <p class="olho">Casa Torra · Café especial</p>
