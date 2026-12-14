@@ -406,6 +406,111 @@
   }
   @keyframes pulso{0%{transform:scale(.92);opacity:1}70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
 
+
+  /* ===== ANIMACAO-RESTANTE v1: tudo abaixo da capa vivo ===== */
+  section, footer{position:relative}
+  .cardapio,.galeria,.chamada{overflow:hidden}
+  /* entrada em cascata mais marcada (sem desfoque no texto) */
+  .js .rv{transform:translateY(46px) scale(.975)}
+  .js .card.rv{transform:translateY(54px) rotate(-1.2deg) scale(.97)}
+  .js .card.rv.d1{transform:translateY(54px) rotate(1deg) scale(.97)}
+  .js .galeria figure.rv{transform:translateY(50px) scale(.96)}
+  .js .rv.in,.js .card.rv.in,.js .card.rv.d1.in,.js .galeria figure.rv.in{transform:none}
+  .card .numero{transform-origin:left center}
+  .rv.d4{transition-delay:.32s}.rv.d5{transition-delay:.4s}
+  /* cabeca: rotulo, linha e palavra destacada animam ao entrar */
+  .cabeca .rotulo::after{transform-origin:left;transition:transform 1s cubic-bezier(.22,.8,.3,1) .25s}
+  .js .cabeca:not(.in) .rotulo::after{transform:scaleX(0)}
+  .cabeca h2 em{position:relative;display:inline-block}
+  .cabeca h2 em::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.09em;border-radius:99px;background:linear-gradient(90deg,var(--caramelo),#e8a65c);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.22,.8,.3,1) .45s}
+  .cabeca.in h2 em::after{transform:scaleX(1)}
+  .nota-exemplo{animation:bob-suave 4.5s ease-in-out infinite}
+  @keyframes bob-suave{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* botoes com brilho passando e levantar */
+  .btn{position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.22,.8,.3,1),background .25s ease,color .25s ease,border-color .25s ease,box-shadow .3s ease}
+  .btn::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,250,241,.45),transparent);transform:skewX(-18deg);transition:left .65s ease;pointer-events:none}
+  .btn:hover{transform:translateY(-3px)}
+  .btn:hover::after{left:125%}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .nav-desktop a{position:relative}
+  .nav-desktop a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:var(--caramelo);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+  .nav-desktop a:hover::after{transform:scaleX(1)}
+  /* faixa: letreiro legivel, pausa no hover, graos balancando */
+  .faixa .trilho{animation-duration:46s}
+  .faixa:hover .trilho{animation-play-state:paused}
+  .faixa span{transition:color .3s ease}
+  .faixa span:hover{color:#f0c08a}
+  .faixa .ponto{animation:grao-balanca 2.6s ease-in-out infinite}
+  .faixa .ponto:nth-of-type(even){animation-delay:1.3s}
+  @keyframes grao-balanca{0%,100%{transform:rotate(24deg) translateY(0)}50%{transform:rotate(38deg) translateY(-3px)}}
+  .faixa-2{background:var(--caramelo);border-block-color:rgba(43,26,16,.25)}
+  .faixa-2 .trilho{animation-direction:reverse;animation-duration:52s}
+  .faixa-2 span{color:#fff8ec;font-size:1.3rem}
+  .faixa-2 .ponto{background:var(--marrom)}
+  /* graos flutuando discretos nas secoes */
+  .graos-flutuantes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .graos-flutuantes i{position:absolute;width:13px;height:18px;border-radius:50%;background:rgba(164,100,40,.16);animation:flutua-grao 9s ease-in-out infinite}
+  .graos-flutuantes i::after{content:"";position:absolute;inset:2px 5px;border-left:1.6px solid rgba(74,44,23,.28);border-radius:50%}
+  .galeria .graos-flutuantes i,.chamada .graos-flutuantes i{background:rgba(240,192,138,.2)}
+  .galeria .graos-flutuantes i::after,.chamada .graos-flutuantes i::after{border-color:rgba(240,192,138,.45)}
+  @keyframes flutua-grao{0%,100%{transform:translateY(0) rotate(18deg)}50%{transform:translateY(-26px) rotate(48deg)}}
+  section .wrap,footer .wrap{position:relative;z-index:1}
+  /* cards do cardapio vivos */
+  .card{transition:transform .45s cubic-bezier(.22,.8,.3,1),box-shadow .45s ease,opacity .8s ease}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--caramelo),#e8a65c,var(--caramelo));transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.22,.8,.3,1)}
+  .card:hover{transform:translateY(-10px) rotate(-.4deg);box-shadow:0 34px 64px rgba(74,44,23,.2)}
+  .card:hover::before{transform:scaleX(1)}
+  .card .selo{animation:pulso-selo 2.8s ease-in-out infinite}
+  @keyframes pulso-selo{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .card .numero,.card .preco{display:inline-block;transition:transform .4s cubic-bezier(.22,.8,.3,1)}
+  .card:hover .numero{transform:rotate(-6deg) scale(1.18)}
+  .card:hover .preco{transform:scale(1.08)}
+  .card .pontinhos{transition:border-color .3s ease}
+  /* sobre: zoom lento na foto, cartao flutuando, numeros */
+  .sobre-foto{overflow:visible}
+  .sobre-foto img{animation:zoom-lento 16s ease-in-out infinite alternate}
+  @keyframes zoom-lento{from{transform:scale(1)}to{transform:scale(1.07)}}
+  .sobre-foto .cartao-flutuante{animation:flutua-cartao 5s ease-in-out infinite}
+  @keyframes flutua-cartao{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+  .numeros .num{transition:transform .35s ease}
+  .numeros .num:hover{transform:translateY(-5px)}
+  /* galeria: parallax leve via JS + legenda sobe */
+  .galeria figure{transition:transform .5s cubic-bezier(.22,.8,.3,1),box-shadow .5s ease,opacity .8s ease}
+  .galeria figure:hover{transform:translateY(-8px);box-shadow:0 34px 64px rgba(0,0,0,.45)}
+  .galeria figure img{transform:scale(1.12);will-change:transform}
+  .galeria figcaption{transform:translateY(8px);transition:transform .5s cubic-bezier(.22,.8,.3,1)}
+  .galeria figure:hover figcaption{transform:none}
+  .galeria figcaption strong{transition:color .3s ease}
+  .galeria figure:hover figcaption strong{color:#f0c08a}
+  /* horarios e endereco */
+  .painel{transition:transform .45s cubic-bezier(.22,.8,.3,1),box-shadow .45s ease,opacity .8s ease}
+  .painel:hover{transform:translateY(-7px);box-shadow:0 30px 56px rgba(74,44,23,.16)}
+  .horarios li{border-radius:12px;padding-inline:10px;margin-inline:-10px;transition:background .3s ease,transform .3s ease}
+  .horarios li:hover{background:rgba(196,123,58,.12);transform:translateX(5px)}
+  .trocar{animation:bob-suave 5s ease-in-out infinite}
+  /* faq */
+  .perguntas details{transition:background .3s ease}
+  .perguntas summary{transition:color .3s ease,padding-left .3s ease}
+  .perguntas summary:hover{color:var(--caramelo-2);padding-left:10px}
+  .perguntas details[open] .resposta{animation:abre-resposta .55s cubic-bezier(.22,.8,.3,1)}
+  @keyframes abre-resposta{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+  /* chamada final */
+  .chamada h2 em{background:linear-gradient(90deg,#f0c08a,#fff0d6,#e8a65c,#f0c08a);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho-texto 5s linear infinite}
+  @keyframes brilho-texto{to{background-position:220% 0}}
+  .chamada .btn{animation:respira-botao 3.2s ease-in-out infinite}
+  .chamada .btn:hover{animation:none}
+  @keyframes respira-botao{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.025)}}
+  /* rodape e whatsapp */
+  footer nav a{transition:transform .3s ease,color .3s ease}
+  footer nav a:hover{transform:translateX(6px)}
+  footer .logo .grao{animation:grao-balanca 3.4s ease-in-out infinite}
+  .wa-flutuante{transition:transform .35s cubic-bezier(.22,.8,.3,1)}
+  .wa-flutuante:hover{transform:scale(1.12) rotate(6deg)}
+  @media(max-width:759px){
+    .card:hover,.painel:hover,.galeria figure:hover{transform:none}
+    .graos-flutuantes i:nth-child(n+4){display:none}
+  }
+
   /* ---------- Movimento reduzido: so acalma decoracao, capa e video sempre vivos ---------- */
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -414,6 +519,9 @@
     .wa-flutuante::after{animation:none}
     .rv{opacity:1;transform:none;transition:none}
     .galeria figure img{transition:none}
+    .nota-exemplo,.trocar,.card .selo,.sobre-foto img,.sobre-foto .cartao-flutuante,.chamada .btn,.chamada h2 em,.faixa .ponto,footer .logo .grao{animation:none}
+    .cabeca h2 em::after{transform:scaleX(1);transition:none}
+    .js .cabeca:not(.in) .rotulo::after{transform:none}
   }
   /* A animacao por rolagem e o coracao do site e e controlada pelo
      proprio usuario rolando: nunca desligar capa/video/trilha,
@@ -645,6 +753,29 @@
     </div>
   </section>
 
+
+  <!-- ===== Faixa rolando 2 (sentido contrario) ===== -->
+  <div class="faixa faixa-2" aria-hidden="true">
+    <div class="trilho">
+      <div class="grupo">
+        <span>Torra no ponto</span><i class="ponto"></i>
+        <span>Latte art na hora</span><i class="ponto"></i>
+        <span>Bolo toda manhã</span><i class="ponto"></i>
+        <span>Café sem pressa</span><i class="ponto"></i>
+        <span>Grãos selecionados</span><i class="ponto"></i>
+        <span>Peça no WhatsApp</span><i class="ponto"></i>
+      </div>
+      <div class="grupo">
+        <span>Torra no ponto</span><i class="ponto"></i>
+        <span>Latte art na hora</span><i class="ponto"></i>
+        <span>Bolo toda manhã</span><i class="ponto"></i>
+        <span>Café sem pressa</span><i class="ponto"></i>
+        <span>Grãos selecionados</span><i class="ponto"></i>
+        <span>Peça no WhatsApp</span><i class="ponto"></i>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== Horários e endereço ===== -->
   <section id="visite">
     <div class="wrap">
@@ -686,19 +817,19 @@
         <h2>Perguntas <em>frequentes</em></h2>
       </div>
       <div class="perguntas rv d1">
-        <details>
+        <details class="rv d0">
           <summary>Vocês fazem entrega?<span class="mais" aria-hidden="true">+</span></summary>
           <p class="resposta">Fazemos entregas na região pelo WhatsApp: você pede, a gente prepara na hora e combina a entrega ou a retirada no balcão. Chame a gente que confirmamos o prazo do seu bairro.</p>
         </details>
-        <details>
+        <details class="rv d1">
           <summary>Tem opção sem lactose ou vegana?<span class="mais" aria-hidden="true">+</span></summary>
           <p class="resposta">Tem sim. Trabalhamos com leite vegetal de aveia e de castanha para cappuccinos e lattes, e o bolo do dia sempre tem uma opção sem leite. É só avisar no pedido.</p>
         </details>
-        <details>
+        <details class="rv d2">
           <summary>Posso trabalhar da cafeteria?<span class="mais" aria-hidden="true">+</span></summary>
           <p class="resposta">Pode — e deve. Temos Wi-Fi, tomadas nas mesas e um cantinho mais silencioso no fundo. Café refil do coado pra quem fica a tarde toda.</p>
         </details>
-        <details>
+        <details class="rv d3">
           <summary>Vendem o grão pra fazer em casa?<span class="mais" aria-hidden="true">+</span></summary>
           <p class="resposta">Vendemos pacotes de 250g e 500g das torras da casa, em grãos ou moído na hora do jeito que você prepara. Peça pelo WhatsApp e retire fresquinho.</p>
         </details>
@@ -722,18 +853,18 @@
 <!-- ===== Rodapé ===== -->
 <footer>
   <div class="wrap grade">
-    <div>
+    <div class="rv">
       <p class="logo">Casa Torra<span class="grao" aria-hidden="true"></span></p>
       <p class="slogan">Café de verdade, sem pressa.</p>
     </div>
-    <nav aria-label="Navegação do rodapé">
+    <nav class="rv d1" aria-label="Navegação do rodapé">
       <a href="#cardapio">Cardápio</a>
       <a href="#sobre">A casa</a>
       <a href="#galeria">Galeria</a>
       <a href="#visite">Horários</a>
       <a href="#faq">Dúvidas</a>
     </nav>
-    <p class="aviso">
+    <p class="aviso rv d2">
       <strong>Site de demonstração.</strong> A Casa Torra é uma cafeteria fictícia: preços, horários, endereço e o WhatsApp (48) 99999-9999 são dados de exemplo, para substituir pelos dados reais do seu negócio.
     </p>
   </div>
@@ -945,6 +1076,91 @@
     });
   }
   document.querySelectorAll("[data-asset]").forEach(monta);
+})();
+</script>
+
+<script>
+/* ANIMACAO-RESTANTE v1: contadores, parallax da galeria, graos flutuando, inclinacao dos cards.
+   Tudo decorativo: sem este script o conteudo continua visivel e completo. */
+(function(){
+  "use strict";
+  var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* graos flutuando discretos nas secoes abaixo da capa */
+  if (!reduzido) {
+    var alvos = document.querySelectorAll(".cardapio,#sobre,.galeria,#visite,.faq,.chamada");
+    alvos.forEach(function(sec){
+      var caixa = document.createElement("div");
+      caixa.className = "graos-flutuantes"; caixa.setAttribute("aria-hidden","true");
+      var pos = [[6,12],[88,18],[14,78],[92,72],[48,6],[70,88]];
+      pos.forEach(function(p,i){
+        var g = document.createElement("i");
+        g.style.left = p[0]+"%"; g.style.top = p[1]+"%";
+        g.style.animationDelay = (i*1.4)+"s";
+        g.style.animationDuration = (8+i)+"s";
+        caixa.appendChild(g);
+      });
+      sec.insertBefore(caixa, sec.firstChild);
+    });
+  }
+
+  /* contadores da secao Sobre: 100% / 12 / +40 mil */
+  var numeros = document.querySelectorAll(".numeros .num strong");
+  function animaNumero(el){
+    var texto = el.textContent.trim();
+    var m = texto.match(/^(\+?)(\d+)(.*)$/);
+    if (!m || reduzido) return;
+    var alvo = parseInt(m[2],10), prefixo = m[1], sufixo = m[3], inicio = null;
+    function passo(t){
+      if (!inicio) inicio = t;
+      var p = Math.min((t-inicio)/1600, 1);
+      var e = 1 - Math.pow(1-p, 3);
+      el.textContent = prefixo + Math.round(alvo*e) + sufixo;
+      if (p < 1) requestAnimationFrame(passo);
+      else el.textContent = texto;
+    }
+    requestAnimationFrame(passo);
+  }
+  if ("IntersectionObserver" in window && numeros.length) {
+    var obsNum = new IntersectionObserver(function(entradas){
+      entradas.forEach(function(en){
+        if (en.isIntersecting) { animaNumero(en.target); obsNum.unobserve(en.target); }
+      });
+    }, { threshold: 0.4 });
+    numeros.forEach(function(el){ obsNum.observe(el); });
+  }
+
+  /* parallax leve nas fotos da galeria */
+  var fotos = document.querySelectorAll(".galeria figure img");
+  if (!reduzido && fotos.length) {
+    var ticking = false;
+    function parallax(){
+      ticking = false;
+      fotos.forEach(function(img){
+        var r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var p = (r.top + r.height/2 - window.innerHeight/2) / window.innerHeight;
+        img.style.transform = "translateY(" + (-p*26).toFixed(1) + "px) scale(1.14)";
+      });
+    }
+    window.addEventListener("scroll", function(){
+      if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
+    }, { passive:true });
+    parallax();
+  }
+
+  /* inclinacao suave dos cards do cardapio seguindo o mouse (desktop) */
+  if (!reduzido && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    document.querySelectorAll(".card").forEach(function(card){
+      card.addEventListener("pointermove", function(e){
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - .5;
+        var y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = "perspective(900px) translateY(-10px) rotateX(" + (-y*5).toFixed(2) + "deg) rotateY(" + (x*6).toFixed(2) + "deg)";
+      });
+      card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+    });
+  }
 })();
 </script>
 </body>
