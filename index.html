@@ -622,7 +622,7 @@
 
   /* ===== SCROLL-SCRUB v3: conforme mexe o scroll, vai animando =====
      Progresso proporcional a rolagem (para frente e para tras), com
-     lerp no JS. So entra com JS e sem movimento reduzido; sem JS o
+     lerp no JS. Entra com JS sempre; sem JS o
      conteudo fica inteiro e visivel, e a capa/video nao sao tocados. */
   html.scrub-on .rv,
   html.scrub-on .cabeca h2 .palavra,
@@ -641,29 +641,18 @@
   html.scrub-on .trocar,
   html.scrub-on .chamada .btn{animation:none !important}
   .scrub-alvo{will-change:transform,opacity}
-  @media (prefers-reduced-motion: reduce){
-    html.scrub-on .cabeca h2 em::after,
-    html.scrub-on .cabeca .rotulo::after{transform:scaleX(1)}
-  }
 
-  /* ---------- Movimento reduzido: so acalma decoracao, capa e video sempre vivos ---------- */
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    .faixa .trilho{animation:none}
-    .role-para-ver .seta::after{animation:none}
-    .wa-flutuante::after{animation:none}
-    .rv{opacity:1;transform:none;transition:none}
-    .galeria figure img{transition:none}
-    .nota-exemplo,.trocar,.card .selo,.sobre-foto img,.sobre-foto .cartao-flutuante,.chamada .btn,.chamada h2 em,.faixa .ponto,footer .logo .grao{animation:none}
-    .cabeca h2 em::after{transform:scaleX(1);transition:none}
-    .js .frase,.js .cabeca h2 .palavra,.js .numeros .num{opacity:1;top:0;transform:none;transition:none}
-    .palavra-capa,.selo-capa{animation:none}
-    .js .cabeca:not(.in) .rotulo::after{transform:none}
-  }
   /* A animacao por rolagem e o coracao do site e e controlada pelo
      proprio usuario rolando: nunca desligar capa/video/trilha,
-     nem com prefers-reduced-motion. */
+     nem com as animacoes do sistema desligadas. */
   @media print{.rv{opacity:1;transform:none}.topo,.wa-flutuante,.menu-celular{display:none}}
+
+  /* ===== MEXE v4: animacao SEMPRE ligada (site de demonstracao) =====
+     O Windows do dono pode estar com animacoes do sistema desligadas;
+     aqui nada pausa: faixa correndo de forma obvia e scrub forte. */
+  .faixa .trilho{animation:rola-suave 24s linear infinite !important;animation-play-state:running !important;will-change:transform}
+  .faixa-2 .trilho{animation-direction:reverse !important;animation-duration:27s !important}
+  .faixa:hover .trilho,.faixa-2:hover .trilho{animation-play-state:running !important}
 </style>
 </head>
 <body>
@@ -1021,7 +1010,7 @@
   /* Movimento reduzido so acalma animacoes decorativas (CSS).
      A capa com video por rolagem funciona sempre: quem manda
      no movimento e o usuario, rolando a pagina. */
-  var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduzido = false; /* MEXE v4: demonstracao anima sempre, mesmo com animacoes do sistema desligadas */
 
   var trilha   = document.getElementById("capa-trilha");
   var capa     = trilha ? trilha.querySelector(".capa") : null;
@@ -1224,7 +1213,7 @@
    Tudo decorativo: sem este script o conteudo continua visivel e completo. */
 (function(){
   "use strict";
-  var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduzido = false; /* MEXE v4: demonstracao anima sempre, mesmo com animacoes do sistema desligadas */
 
   /* frases e titulos: quebra em palavras/frases para revelar em cascata.
      Sem JS (ou com movimento reduzido) o texto fica inteiro e visivel. */
@@ -1314,10 +1303,9 @@
    rolar para baixo anima, rolar para cima desfaz proporcionalmente.
    Um unico loop requestAnimationFrame com lerp no scroll suavizado
    (sem tranco), so transform/opacity. Capa e video intocados.
-   Sem JS ou com movimento reduzido: nada e escondido. */
+   Sem JS: nada e escondido. */
 (function(){
   "use strict";
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.documentElement.classList.add("scrub-on");
 
   function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
@@ -1350,74 +1338,74 @@
 
   /* cabecas: titulo desliza, palavras sobem, sublinhado desenha com o scroll */
   $(".cabeca").forEach(function(cab, ci){
-    add(cab, { x: ci%2 ? 34 : -46, y: 38, op: 0.35, derivaY: -20 });
-    add(cab.querySelector(".rotulo"), { x: -26, y: 14, op: 0.2 });
+    add(cab, { x: ci%2 ? 72 : -92, y: 72, op: 0.25, derivaY: -38 });
+    add(cab.querySelector(".rotulo"), { x: -54, y: 30, op: 0.1 });
     $("h2 .palavra", cab).forEach(function(p,i){
-      add(p, { y: 42, rot: 1.4, op: 0, atraso: i*0.09, derivaY: -10 });
+      add(p, { y: 74, rot: 2.6, op: 0, atraso: i*0.09, derivaY: -20 });
     });
     $(":scope > p .frase", cab).forEach(function(f,i){
-      add(f, { y: 26, op: 0, atraso: 0.18 + i*0.14 });
+      add(f, { y: 50, op: 0, atraso: 0.18 + i*0.14 });
     });
   });
-  add(document.querySelector(".nota-exemplo"), { y: 22, x: -18, op: 0, atraso: 0.3, derivaY: -8 });
+  add(document.querySelector(".nota-exemplo"), { y: 46, x: -38, op: 0, atraso: 0.3, derivaY: -16 });
 
   /* cardapio: cards sobem com giro/escala em ritmos diferentes */
   addTodos(".card", function(el,i){
-    return { y: 96 + i*34, rot: [-2.2, 1.6, -1.2][i%3], escala: 0.94,
-             op: 0.1, atraso: i*0.13, derivaY: [-42,-20,-62][i%3] };
+    return { y: 155 + i*58, rot: [-3.8, 3.0, -2.4][i%3], escala: 0.90,
+             op: 0.05, atraso: i*0.13, derivaY: [-74,-36,-104][i%3] };
   });
 
   /* sobre: foto com parallax/zoom scrubado, frases acendendo */
-  add(document.querySelector(".sobre-foto"), { y: 76, rot: -1.1, escala: 0.97, op: 0.15, derivaY: -26 });
+  add(document.querySelector(".sobre-foto"), { y: 124, rot: -1.9, escala: 0.94, op: 0.08, derivaY: -46 });
   add(document.querySelector(".sobre-foto img"),
-      { y: 0, op: 1, semOpacidade: true, escala: 1.14, baseEscala: 1.03, derivaY: -38 });
-  addTodos(".sobre-texto > p", function(el,i){ return { y: 30, op: 0.45, atraso: i*0.08, derivaY: -12 }; });
-  addTodos(".sobre-texto .frase", function(el,i){ return { y: 28, op: 0, atraso: 0.12 + (i%3)*0.16 }; });
-  add(document.querySelector(".numeros"), { y: 26, op: 0.55, derivaY: -10 });
+      { y: 0, op: 1, semOpacidade: true, escala: 1.23, baseEscala: 1.05, derivaY: -66 });
+  addTodos(".sobre-texto > p", function(el,i){ return { y: 56, op: 0.3, atraso: i*0.08, derivaY: -22 }; });
+  addTodos(".sobre-texto .frase", function(el,i){ return { y: 52, op: 0, atraso: 0.12 + (i%3)*0.16 }; });
+  add(document.querySelector(".numeros"), { y: 50, op: 0.4, derivaY: -18 });
   addTodos(".numeros .num", function(el,i){
-    return { y: 44, escala: 0.94, op: 0, atraso: i*0.14, derivaY: -14 };
+    return { y: 78, escala: 0.90, op: 0, atraso: i*0.14, derivaY: -26 };
   });
 
   /* galeria: figuras e fotos em velocidades diferentes, legenda subindo */
   addTodos(".galeria figure", function(el,i){
-    return { y: 84, escala: 0.96, op: 0.12, atraso: i*0.1, derivaY: [-30,-16,-44][i%3] };
+    return { y: 144, escala: 0.93, op: 0.06, atraso: i*0.1, derivaY: [-54,-30,-78][i%3] };
   });
   addTodos(".galeria figure img", function(el,i){
-    return { y: 0, op: 1, semOpacidade: true, escala: 1.16, baseEscala: 1.08,
-             derivaY: [-44,-28,-58][i%3] };
+    return { y: 0, op: 1, semOpacidade: true, escala: 1.25, baseEscala: 1.10,
+             derivaY: [-76,-48,-100][i%3] };
   });
   addTodos(".galeria figcaption", function(el,i){
-    return { y: 34, op: 0.25, atraso: 0.16 + i*0.08, derivaY: -8 };
+    return { y: 60, op: 0.12, atraso: 0.16 + i*0.08, derivaY: -16 };
   });
 
   /* horarios/endereco: paineis deslizando de lados opostos, linhas em cascata */
   addTodos(".painel", function(el,i){
-    return { x: i%2 ? 44 : -44, y: 64, rot: i%2 ? 0.8 : -0.8, op: 0.12,
-             atraso: i*0.12, derivaY: -20 };
+    return { x: i%2 ? 86 : -86, y: 112, rot: i%2 ? 1.5 : -1.5, op: 0.06,
+             atraso: i*0.12, derivaY: -36 };
   });
   addTodos(".horarios li", function(el,i){
-    return { x: -34, y: 18, op: 0, atraso: 0.2 + i*0.14 };
+    return { x: -66, y: 36, op: 0, atraso: 0.2 + i*0.14 };
   });
 
   /* faq: perguntas deslizando conforme rola */
   addTodos(".perguntas details", function(el,i){
-    return { x: -48, y: 36, op: 0.08, atraso: i*0.1, derivaY: -14 };
+    return { x: -94, y: 66, op: 0.04, atraso: i*0.1, derivaY: -26 };
   });
 
   /* chamada final e rodape */
-  add(document.querySelector(".chamada h2"), { y: 78, escala: 0.93, op: 0.1, derivaY: -24 });
-  add(document.querySelector(".chamada p"),  { y: 52, op: 0, atraso: 0.14, derivaY: -14 });
-  add(document.querySelector(".chamada .btn"), { y: 44, escala: 0.95, op: 0, atraso: 0.26, derivaY: -10 });
+  add(document.querySelector(".chamada h2"), { y: 134, escala: 0.90, op: 0.05, derivaY: -42 });
+  add(document.querySelector(".chamada p"),  { y: 92, op: 0, atraso: 0.14, derivaY: -24 });
+  add(document.querySelector(".chamada .btn"), { y: 78, escala: 0.92, op: 0, atraso: 0.26, derivaY: -18 });
   addTodos("footer .grade > *", function(el,i){
-    return { y: 52, op: 0.1, atraso: i*0.12, derivaY: -12 };
+    return { y: 92, op: 0.05, atraso: i*0.12, derivaY: -22 };
   });
   addTodos("footer nav a", function(el,i){
-    return { x: -24, y: 10, op: 0.2, atraso: 0.15 + i*0.09 };
+    return { x: -46, y: 22, op: 0.1, atraso: 0.15 + i*0.09 };
   });
 
   /* graos decorativos girando/deslocando com o scroll (container) */
   addTodos(".graos-flutuantes", function(el,i){
-    return { y: 0, op: 1, semOpacidade: true, derivaY: -84, derivaRot: 10 };
+    return { y: 0, op: 1, semOpacidade: true, derivaY: -144, derivaRot: 16 };
   });
 
   /* sublinhados desenhando proporcional ao scroll */
@@ -1450,7 +1438,7 @@
   var rodando = false;
 
   function progresso(topo, altura, vh, atraso){
-    var inicio = vh * 0.98, fim = vh * 0.36;
+    var inicio = vh * 1.04, fim = vh * 0.28;
     var p = (inicio - (topo - rolagemSuave)) / (inicio - fim);
     return suave(clamp(p * 1.18 - (atraso || 0), 0, 1));
   }
@@ -1462,7 +1450,7 @@
     var vh = window.innerHeight || 1;
     var alvoScroll = window.scrollY || 0;
     var delta = alvoScroll - rolagemSuave;
-    rolagemSuave += delta * (0.09 + Math.min(0.16, Math.abs(delta) / 4000)); /* lerp adaptativo: sem tranco */
+    rolagemSuave += delta * (0.15 + Math.min(0.22, Math.abs(delta) / 2800)); /* lerp adaptativo: sem tranco */
     if (Math.abs(delta) < 0.05) rolagemSuave = alvoScroll;
 
     alvos.forEach(function(a){
@@ -1497,7 +1485,7 @@
     }
 
     /* faixas aceleram (e revertem de leve) com a velocidade da rolagem */
-    var taxaAlvo = clamp(1 + delta * 0.035, -1.2, 3.4);
+    var taxaAlvo = clamp(1 + delta * 0.035, 0.6, 3.4); /* nunca perto de zero: faixa nunca para */
     var taxaMexendo = false;
     trilhos.forEach(function(t){
       if (!t.anim && t.el.getAnimations) {
@@ -1530,7 +1518,7 @@
 
   /* medicao para conferencia: valores mudando com a posicao do scroll */
   window.__casaTorraScrub = {
-    versao: "scroll-scrub-v3",
+    versao: "scroll-scrub-v4-mexe",
     alvos: alvos.length,
     mede: function(){
       function info(sel){
@@ -1547,7 +1535,9 @@
         card1: info(".card"), card3: info(".card:nth-child(3)"),
         fotoSobre: info(".sobre-foto img"),
         numeros: $(".numeros .num strong").map(function(el){ return el.textContent.trim(); }),
-        faixasTaxa: trilhos.map(function(t){ return +t.taxa.toFixed(3); })
+        faixasTaxa: trilhos.map(function(t){ return +t.taxa.toFixed(3); }),
+        faixas: trilhos.map(function(t){ var cs=getComputedStyle(t.el); return { transform: cs.transform, playState: cs.animationPlayState, duracao: cs.animationDuration }; }),
+        scrubOn: document.documentElement.classList.contains("scrub-on")
       };
     }
   };
